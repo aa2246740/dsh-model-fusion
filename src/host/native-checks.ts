@@ -369,11 +369,16 @@ async function invokeCheck(input: CheckInput, check: FrozenCheck) {
   let result
   try {
     const pipeline = new ToolExecutionPipeline(ctx, {
-      get: (name, scope, toolSet) => ctx.tools.executable(name, scope, toolSet)
-        ?? (name === nativeShellTool ? ctx.tools.executable(name) : undefined),
+      get: (name, scope) => {
+        const lookup = (agent: typeof scope) => {
+          try { return ctx.tools.get(name, agent) }
+          catch { return undefined }
+        }
+        return lookup(scope) ?? (name === nativeShellTool ? lookup(undefined) : undefined)
+      },
     })
     const prepared = await pipeline.prepare({
-      callId, rootCallId: exec.rootCallId, parent: exec.token,
+      callId, rootCallId: exec.rootCallId, parent: { token: exec.token, host: exec.host },
       name: nativeShellTool,
       arguments: {
         command: check.definition.command, description: check.definition.description,

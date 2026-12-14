@@ -1,12 +1,14 @@
 # DSH compatibility
 
-Fusion supports **DeepSeek Harness 0.2.2-rc.5** (`>=0.2.2-rc.5 <0.2.3-0`). It is an ordinary external plugin: it uses only DSH's public plugin APIs and never patches, replaces or rebuilds DSH itself. `scripts/build.mjs` builds standalone with local `tsdown` and `lightningcss` (and validates `DSHX_HARNESS` when set for host integration tests), `engines.dsh` declares the supported runtime, and every `@deepseek-ai/dsh-*` peer uses the same range.
+Fusion supports **DeepSeek Harness 0.3.0-rc.1** (`>=0.3.0-rc.1 <0.3.1-0`). It is an ordinary external plugin: it uses only DSH's public plugin APIs and never patches, replaces or rebuilds DSH itself. `scripts/build.mjs` builds standalone with local `tsdown` and `lightningcss` (and validates `DSHX_HARNESS` when set for host integration tests), `engines.dsh` declares the supported runtime, and every `@deepseek-ai/dsh-*` peer uses the same range.
+
+0.2.2 is not in that range. 0.3.0-rc.1 changed public types in ways one implementation cannot satisfy on both lines: `sessionController.modelCatalog()` moved to `modelController.catalog()`, `tools.register` no longer accepts `{ when }`, `tools.executable` and `ToolExecution.toolSet` were removed, nested `ToolExecution.parent` is a `{ token, host }` object, and `SubagentProvider.prepareContinuable` became the `continuable` flag. Cordis is `~4.2.0` (0.3's peer), not 4.1.
 
 ## What Fusion depends on
 
 Public services always used (`ctx.*`): `agents`, `subagents`, `sessions`, `sessionQuery`, `sessionController`
-(`modelCatalog`, `selectModel`, `resolveAgent`), `llm` (`stream` hooks, `prepareCall`, `resolveModelInfo`, `providerRetryPolicy`, `registerAdapter`),
-`tools` (`guard`, `restrict`, `register(..., { when })`, `ToolExecutionPipeline`), `commands`, `webServer`, `agentDefaultModel`, `logger`.
+(`selectModel`, `resolveAgent`), `modelController` (`catalog`), `llm` (`stream` hooks, `prepareCall`, `resolveModelInfo`, `providerRetryPolicy`, `registerAdapter`),
+`tools` (`guard`, `restrict`, `include`, `ToolExecutionPipeline`), `commands`, `webServer`, `agentDefaultModel`, `logger`.
 
 Services Fusion looks up at runtime (`ctx.get`), with what happens when one is missing:
 
@@ -21,15 +23,38 @@ Services Fusion looks up at runtime (`ctx.get`), with what happens when one is m
 
 Packages imported: `cordis`, `schemastery`, `dsh-agent`, `dsh-llm`, `dsh-session`, `dsh-session-query`,
 `dsh-subagent`, `dsh-tools` (including `@deepseek-ai/dsh-tools/pipeline`), `dsh-jobs`, `dsh-commands`,
-`dsh-host-webserver`, `dsh-api-session-controller`, `dsh-agent-default-model`, `dsh-agent-preset-registry`,
+`dsh-host-webserver`, `dsh-api-session-controller`, `dsh-api-settings-controller`, `dsh-agent-default-model`, `dsh-agent-preset-registry`,
 `dsh-compaction`, `dsh-token-meter`, `dsh-user-approval`, `dsh-goal` (optional native Goal mode integration),
 and the client packages `dsh-client-ui-*` and `dsh-client-store`.
 
 Fusion writes only public session events (messages, tool calls and results, `model/selection`, and `sandbox/mode` for the Lead's read-only sandbox) and stores its own records in its plugin directory.
 
+## Changes for 0.3.0-rc.1
+
+Audited every `@deepseek-ai/dsh-*` package this plugin imports against the published `0.3.0-rc.1` registry. The names still exist (`dsh-agent`, `dsh-agent-preset-registry`, `dsh-tools`, `dsh-session`, and the client UI packages). `@deepseek-ai/dsh-agent-preset` is a separate YAML composition package and is not a rename of the registry. New host peers required to load those packages are declared as devDependencies: `@deepseek-ai/dsh-session-data` and `@deepseek-ai/dsh-session-store`. `@deepseek-ai/cordis` is `~4.2.0`, `@deepseek-ai/schemastery` is `~3.20.0`, and the cordis plugin loader/include/group packages are `~1.2.0`, matching `@deepseek-ai/dsh@0.3.0-rc.1`.
+
+| Area | DSH 0.3.0-rc.1 change | Fusion's handling |
+| --- | --- | --- |
+| Model catalog | `sessionController.modelCatalog()` removed; `modelController.catalog()` on `@deepseek-ai/dsh-api-settings-controller` builds the same provider groups from `ctx.llm` | Settings, pair validation, and `view=catalog` call `ctx.modelController.catalog()` and still drop the Fusion provider group |
+| Tool visibility | `tools.register(tool, { when })` removed; a scope's own registrations stay visible and `restrict` only masks inherited tools | Fusion tools are one included registry whose `get` / `getAll` re-read the live allowlist |
+| Check execution | `tools.executable` removed; `ToolExecutionPipeline` looks up `ToolDefinition`s; nested `parent` is `{ token, host }` instead of a bare token | Checks use `ctx.tools.get`, fall back to the unscoped shell tool, and pass `{ token: exec.token, host: exec.host }` |
+| Job tools | `ToolExecution.toolSet` removed; `tools.get` is `(name, scope?)` | Background-command gating calls `tools.get(name, exec.agent)` |
+| Subagent provider | `prepareContinuable()` removed; local providers declare `continuable: true` | Spawn is accepted only when `continuable === true` and `inheritsParentContext === false`; `startActivation` is unchanged |
+| Client bundle | `INLINE_SAFE` gained `error`, text/code helpers, and a few package subpaths; platform externals are unchanged | `tools/client-build.js` uses the 0.3.0-rc.1 inline-safe list |
+
+### Version declarations
+
+`engines.dsh` and every `@deepseek-ai/dsh-*` peer dependency declare:
+
+```text
+>=0.3.0-rc.1 <0.3.1-0
+```
+
+`devDependencies` pin `@deepseek-ai/dsh-*` to `0.3.0-rc.1`, `@deepseek-ai/cordis` to `~4.2.0`, and `@deepseek-ai/schemastery` to `~3.20.0`. The cordis peer is `~4.2.0`.
+
 ## Changes for 0.2.2-rc.5
 
-DSH `0.2.2-rc.5` locked several runtime seams and removed legacy 0.2.0/0.2.1 compatibility paths. Fusion targets `0.2.2-rc.5` directly:
+DSH `0.2.2-rc.5` locked several runtime seams and removed legacy 0.2.0/0.2.1 compatibility paths. Fusion 0.2.12 targeted that line directly:
 
 | Area | DSH 0.2.2-rc.5 change | Fusion's handling |
 | --- | --- | --- |
@@ -49,13 +74,7 @@ Because Lead steps run on `dsh-model-fusion/auto` (Pass 1) and `FusionCatalogAda
 
 ### Version declarations
 
-`engines.dsh` and every `@deepseek-ai/dsh-*` peer dependency declare:
-
-```text
->=0.2.2-rc.5 <0.2.3-0
-```
-
-`devDependencies` pin `@deepseek-ai/dsh-*` to `0.2.2-rc.5`, `@deepseek-ai/cordis` to `^4.1.0`, and `@deepseek-ai/schemastery` to `^3.19.0`.
+0.2.2-rc.5 declared `engines.dsh` and every `@deepseek-ai/dsh-*` peer as `>=0.2.2-rc.5 <0.2.3-0`, with devDependencies pinned to `0.2.2-rc.5`, cordis `^4.1.0`, and schemastery `^3.19.0`. That line is not supported by 0.2.13.
 
 ## Adapting to a future DSH release
 
@@ -63,7 +82,7 @@ Because Lead steps run on `dsh-model-fusion/auto` (Pass 1) and `FusionCatalogAda
 2. Update `engines.dsh`, the `@deepseek-ai/*` `peerDependencies`/`devDependencies`, `src/host/subagent-seam.ts`, and the version check in `scripts/build.mjs`; relink if needed with `node scripts/link-host.mjs <harness>`.
 3. Sync `tools/client-build.js` with `packages/client/tsdown.client.ts` if client externals or inline-safe rules changed.
 4. Run `pnpm typecheck`, `pnpm build`, `pnpm test`, and `DSHX_HARNESS=<harness> pnpm test:host`.
-5. Cold-boot the plugin in a temporary `DSH_HOME` and verify `/api/model-fusion?view=catalog`, `/api/model-fusion?view=settings`, `/api/model-fusion?view=cache`, and `/plugins/dsh-model-fusion/client.js`.
+5. Cold-boot the plugin in a temporary `DSH_HOME` and verify `/api/model-fusion?view=catalog`, `/api/model-fusion?view=settings`, and `/api/model-fusion?view=cache`. 0.3 serves the client through the boot-advertised combo `plugins/??dsh-model-fusion/client.js&rev=…` (`window.__ModuleLoader__.load`); the bare `/plugins/dsh-model-fusion/client.js` path is not a route.
 6. Install into a real DSH and run a short task with a Fusion pair; check the Lead read-only probe from the README.
 7. Update the supported version in `README.md`, `README.en.md`, `INSTALL*.md` and this file.
 

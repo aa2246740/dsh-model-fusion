@@ -1,8 +1,8 @@
 /**
- * Runtime detection for the DSH 0.2.2-rc.5 subagent seam.
+ * Runtime detection for the DSH 0.3.0-rc.1 subagent seam.
  */
 
-export const supportedDshVersions = '0.2.2-rc.5'
+export const supportedDshVersions = '0.3.0-rc.1'
 
 export function hasStartActivation(subagents: object): boolean {
   return typeof (subagents as { startActivation?: unknown }).startActivation === 'function'

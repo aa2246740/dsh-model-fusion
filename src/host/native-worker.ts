@@ -13,9 +13,9 @@ export interface NativeWorkerRequest {
   /** Model-authored brief from the Lead's native tool call. */
   readonly brief: string
   readonly route: PhysicalRoute
-  /** Retained for caller compatibility; DSH 0.2.2 carries role prompts via NativeFusionScopes. */
+  /** Retained for caller compatibility; role prompts are installed by NativeFusionScopes. */
   readonly persona: string
-  /** Retained for caller compatibility; DSH 0.2.2 carries tool ceilings via NativeFusionScopes. */
+  /** Retained for caller compatibility; tool ceilings are installed by NativeFusionScopes. */
   readonly allowedTools: readonly string[]
 }
 
@@ -24,7 +24,7 @@ export interface NativeWorkerAcceptance {
   readonly messageId: MessageId
 }
 
-/** Version-pinned public API adapter for DSH 0.2.2-rc.5. Never calls an LLM adapter or runs a shell itself. */
+/** Version-pinned public API adapter for DSH 0.3.0-rc.1. Never calls an LLM adapter or runs a shell itself. */
 export class NativeWorkerTransport {
   readonly #flushed = new WeakMap<Agent, number>()
   readonly #activations = new Map<string, SubagentActivation>()
@@ -32,7 +32,9 @@ export class NativeWorkerTransport {
 
   assertAvailable(): void {
     const provider = this.ctx.subagents.getProvider(this.provider)
-    if (!provider?.prepareContinuable || provider.inheritsParentContext !== false) {
+    // 0.3 replaced prepareContinuable() with a continuable declaration. Spawn stays
+    // independent: it accepts later messages and does not inherit the parent's turns.
+    if (provider?.continuable !== true || provider.inheritsParentContext !== false) {
       throw new Error(`Fusion requires an independent continuable provider: ${this.provider}`)
     }
   }

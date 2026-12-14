@@ -2,7 +2,7 @@
 
 [中文](INSTALL.zh.md) · Product pages: [README.md](README.md) (中文), [README.en.md](README.en.md)
 
-Requires **DeepSeek Harness 0.2.2-rc.5**. Other versions are not supported.
+Requires **DeepSeek Harness 0.3.0-rc.1** (`>=0.3.0-rc.1 <0.3.1-0`). 0.2.2 and other versions are not supported.
 
 ## DSH Studio desktop app (recommended)
 
@@ -20,7 +20,7 @@ The release includes the built `lib/`; no clone or build is needed. Then quit an
 dsh plugin --profile web add dsh-model-fusion
 ```
 
-If `dsh` is not on PATH, pin the supported CLI: `npx @deepseek-ai/dsh@0.2.2-rc.5 plugin --profile web add dsh-model-fusion`.
+If `dsh` is not on PATH, pin the supported CLI: `npx @deepseek-ai/dsh@0.3.0-rc.1 plugin --profile web add dsh-model-fusion`.
 This writes only the `web` profile. Reopen a running Web Host once and reload the page.
 
 ## After installing
