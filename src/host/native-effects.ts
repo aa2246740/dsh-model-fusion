@@ -166,9 +166,11 @@ export class NativeEffects {
   }
 
   backgroundProblem(exec: Readonly<ToolExecution>): string | undefined {
-    if (!this.#registry || !exec.agent
-      || !this.ctx.tools.get('job_output', exec.agent, exec.toolSet)
-      || !this.ctx.tools.get('job_kill', exec.agent, exec.toolSet)) {
+    const visible = (name: string) => {
+      try { return this.ctx.tools.get(name, exec.agent) !== undefined }
+      catch { return false }
+    }
+    if (!this.#registry || !exec.agent || !visible('job_output') || !visible('job_kill')) {
       return 'Background commands require the native jobs runtime and visible job_output/job_kill tools'
     }
     return undefined

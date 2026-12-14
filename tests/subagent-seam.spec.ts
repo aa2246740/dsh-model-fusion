@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { hasStartActivation, requireSubagentMethod, supportedDshVersions } from '../src/host/subagent-seam.js'
 
 describe('subagent seam detection', () => {
-  it('recognizes the 0.2.2-rc.5 startActivation method', () => {
+  it('recognizes the 0.3.0-rc.1 startActivation method', () => {
     const subagents = { startActivation() {} }
     expect(hasStartActivation(subagents)).toBe(true)
     expect(requireSubagentMethod(subagents, 'startActivation')).toBe('startActivation')

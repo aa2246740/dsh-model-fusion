@@ -8,16 +8,16 @@ export interface NativeWorkerRequest {
     /** Model-authored brief from the Lead's native tool call. */
     readonly brief: string;
     readonly route: PhysicalRoute;
-    /** Retained for caller compatibility; DSH 0.2.2 carries role prompts via NativeFusionScopes. */
+    /** Retained for caller compatibility; role prompts are installed by NativeFusionScopes. */
     readonly persona: string;
-    /** Retained for caller compatibility; DSH 0.2.2 carries tool ceilings via NativeFusionScopes. */
+    /** Retained for caller compatibility; tool ceilings are installed by NativeFusionScopes. */
     readonly allowedTools: readonly string[];
 }
 export interface NativeWorkerAcceptance {
     readonly childId: string;
     readonly messageId: MessageId;
 }
-/** Version-pinned public API adapter for DSH 0.2.2-rc.5. Never calls an LLM adapter or runs a shell itself. */
+/** Version-pinned public API adapter for DSH 0.3.0-rc.1. Never calls an LLM adapter or runs a shell itself. */
 export declare class NativeWorkerTransport {
     #private;
     private readonly ctx;

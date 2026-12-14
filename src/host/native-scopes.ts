@@ -123,8 +123,8 @@ export class NativeFusionScopes {
       }
       const tools = this.callbacks.readOnlyTools?.(agent, entry.binding, role)
       // Filter inherited restrictions against currently restrictable tools after
-      // lifting any previous Fusion restriction. Subagents do not inherit from
-      // the parent Agent scope in DSH 0.2.2, so Lead restrictions never reduce
+      // lifting any previous Fusion restriction. Child agents are scoped from the
+      // loop context, not the parent Agent, so Lead restrictions never reduce
       // Worker capabilities.
       if (tools === undefined) {
         if (presentationKey === 'null') return
@@ -188,7 +188,7 @@ export class NativeFusionScopes {
       const config = await next()
       const route = this.callbacks.route?.(entry.binding, role) ?? entry.binding.profile[role]
       this.callbacks.beforeRequest(agent, turn, step, entry.binding, role)
-      // DSH 0.2.2 locks provider, model, and reasoningEffort at pre-step.
+      // DSH locks provider, model, and reasoningEffort at pre-step.
       // Lead physical routing happens inside FusionCatalogAdapter; Worker routing
       // happens through agentOptions / agent.model.select(). Only maxTokens may
       // still be adjusted here for legacy output reservation.

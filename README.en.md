@@ -87,7 +87,7 @@ While the Lead waits for the Sidekick, often for several minutes, the model's pr
 
 ## Support
 
-- **DSH version:** **0.2.2-rc.5**, desktop app or Web. Other versions are not guaranteed; new releases will be adapted separately.
+- **DSH version:** **0.3.0-rc.1** (`>=0.3.0-rc.1 <0.3.1-0`), desktop app or Web. 0.2.2 and earlier are incompatible; other versions are not guaranteed.
 - **Models:** DSH's built-in providers, plus the subscription routes of [dsh-oauth-login](https://github.com/aa2246740/dsh-oauth-login) and dsh-antigravity-oauth. Other third-party model plugins are untested.
 - **Operating systems:**
   - **macOS:** verified (Seatbelt sandbox).
@@ -124,7 +124,7 @@ The real PowerShell ACL test denied the Lead's `Set-Content probe.txt test` comm
 corepack pnpm@9.15.9 install --frozen-lockfile
 pnpm build                                                    # standalone build; no local DSH checkout required
 pnpm test
-DSHX_HARNESS=/path/to/deepseek-harness-0.2.2-rc.5 pnpm test:host
+DSHX_HARNESS=/path/to/deepseek-harness-0.3.0-rc.1 pnpm test:host
 ```
 
 For Windows development, put PowerShell 7 (`pwsh`), Node and Python on the test process PATH. Native tests use `DSHX_HARNESS` to read the built, pinned Host checkout; no Host source changes are required.

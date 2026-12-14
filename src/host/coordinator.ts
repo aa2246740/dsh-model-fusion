@@ -1022,7 +1022,7 @@ export class FusionCoordinator {
     if (enforcedWorkflow(binding) && role === 'lead' && !isRead(exec) && !FUSION_TOOLS.has(exec.name) && !GOAL_TOOLS.has(exec.name)
       && (!adaptiveWorkflow(binding) || state.currentWorkOrder)) {
       const nested = this.#nestedChecks.get(exec.callId)
-      const check = isShellTool(exec.name) && nested?.agent === exec.agent && nested.parent === exec.parent
+      const check = isShellTool(exec.name) && nested?.agent === exec.agent && nested.parent === exec.parent?.token
       const takeover = state.currentWorkOrder && this.#runtime(binding.taskId).takeover
       if (!check && !takeover) return this.workflow.denyEffect(binding)
     }
@@ -1064,7 +1064,7 @@ export class FusionCoordinator {
       }
       const nested = this.#nestedChecks.get(exec.callId)
       if (role === 'lead' && state.intent === 'DELEGATE' && !this.#runtime(binding.taskId).takeover
-        && (!nested || nested.agent !== exec.agent || nested.parent !== exec.parent)) {
+        && (!nested || nested.agent !== exec.agent || nested.parent !== exec.parent?.token)) {
         return 'Lead is reviewing; use the native acceptance checks or request takeover'
       }
     }
@@ -1136,7 +1136,7 @@ export class FusionCoordinator {
     }
     if (isRead(exec) || FUSION_TOOLS.has(exec.name) || GOAL_TOOLS.has(exec.name)) return false
     const nested = this.#nestedChecks.get(exec.callId)
-    if (isShellTool(exec.name) && nested && nested.agent === exec.agent && nested.parent === exec.parent) return false
+    if (isShellTool(exec.name) && nested && nested.agent === exec.agent && nested.parent === exec.parent?.token) return false
     if (isShellTool(exec.name) && (exec.arguments as { run_in_background?: unknown }).run_in_background === true) {
       this.workflow.denyEffect(binding)
       return 'FUSION_LEAD_READ_ONLY: the Lead runs only short foreground inspection commands. Test runs and long commands belong to the Sidekick: delegate them.'
@@ -1998,8 +1998,16 @@ export class FusionCoordinator {
   }
 
   #tools(scope: Context, agent: Agent, role: Role, isAllowed: (toolName: string) => boolean): readonly (() => void)[] {
-    const register = (definition: Parameters<Context['tools']['register']>[0]) =>
-      scope.tools.register(definition, { when: () => isAllowed(definition.name) })
+    // DSH 0.3 dropped register(..., { when }). Own registrations stay visible, so Fusion
+    // contributes one registry whose get/getAll re-read the live allowlist.
+    const definitions: Parameters<Context['tools']['register']>[0][] = []
+    const register = (definition: Parameters<Context['tools']['register']>[0]) => {
+      definitions.push(definition)
+      return () => {
+        const index = definitions.indexOf(definition)
+        if (index >= 0) definitions.splice(index, 1)
+      }
+    }
     const dispose = [register(defineTool({ name: 'fusion_read_evidence', description: 'Read owned evidence, including check receipt IDs from report coverage. Receipts include the frozen check, actual result and stdout/stderr references. Change manifests contain complete patch and before/after content references. Follow nextOffset until null to read a long artifact; binary content is explicitly base64.',
       parameters: { id: { type: 'string', required: true }, offset: { type: 'integer', description: 'Text offset in UTF-16 code units; use nextOffset from the previous page. Default 0.' },
         limit: { type: 'integer', description: 'Maximum page length, from 2 to 24000 UTF-16 code units. Default 24000.' } }, output: textOutput,
@@ -2164,6 +2172,13 @@ export class FusionCoordinator {
           items: { type: 'object', additionalProperties: false, properties: { index: { type: 'integer', required: true }, met: { type: 'boolean', required: true },
             evidence: { type: 'string', required: true, description: 'Where the candidate satisfies it: file and line, or the test that proves it.' } } } } }, output: textOutput,
       execute: async (args, exec) => this.review(agent, args.decision, args.reason, exec, args.requirements ?? []) })))
+    dispose.push(scope.tools.include({
+      get: name => {
+        const definition = definitions.find(tool => tool.name === name)
+        return definition !== undefined && isAllowed(name) ? definition : undefined
+      },
+      getAll: () => definitions.filter(tool => isAllowed(tool.name)),
+    }))
     return dispose
   }
 

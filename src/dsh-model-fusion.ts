@@ -7,6 +7,7 @@ import z from '@deepseek-ai/schemastery'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import type { ModelModality } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-api-session-controller'
+import type {} from '@deepseek-ai/dsh-api-settings-controller'
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import type {} from '@deepseek-ai/dsh-commands'
 import type {} from '@deepseek-ai/dsh-agent-default-model'
@@ -30,7 +31,7 @@ import { nativeShellTool } from './host/shell.js'
 export * from './index.js'
 
 export const name = 'dsh-model-fusion'
-export const inject = ['agents', 'sessions', 'llm', 'tools', 'subagents', 'systemPrompt', 'webServer', 'sessionController', 'sessionQuery', 'commands', 'agentDefaultModel', 'tokenMeter']
+export const inject = ['agents', 'sessions', 'llm', 'tools', 'subagents', 'systemPrompt', 'webServer', 'sessionController', 'modelController', 'sessionQuery', 'commands', 'agentDefaultModel', 'tokenMeter']
 export interface Config { profilePath?: string; authorizationPath?: string; databasePath?: string; workerTools?: string[] }
 const defaultWorkerTools = [nativeShellTool, 'read', 'write', 'edit', 'glob', 'grep', 'job_output', 'job_kill']
 // Schemastery otherwise normalizes an omitted array to [], bypassing ?? below.
@@ -48,7 +49,7 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
   const budget = new NativeRequestBudget(store, config.authorizationPath)
   let defaultProfile: ResolvedProfile | undefined
   const physicalCatalog = async () => {
-    const catalog = await ctx.sessionController.modelCatalog()
+    const catalog = await ctx.modelController.catalog()
     return { ...catalog, groups: catalog.groups.filter(group => group.id !== FUSION_PROVIDER) }
   }
   const configuredProfile = async (): Promise<ResolvedProfile> => {
@@ -158,7 +159,7 @@ export async function apply(ctx: Context, config: Config = {}): Promise<void> {
           } catch (error) { if (!abort.signal.aborted) throw error; return }
           finally { res.off('close', disconnected) }
         }
-        if (url.searchParams.get('view') === 'catalog') return json(res, 200, await ctx.sessionController.modelCatalog())
+        if (url.searchParams.get('view') === 'catalog') return json(res, 200, await ctx.modelController.catalog())
         if (url.searchParams.get('view') === 'cache') {
           let profile: ResolvedProfile | undefined
           try { profile = await configuredProfile() } catch { profile = undefined }
