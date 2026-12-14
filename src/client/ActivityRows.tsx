@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type * as React from 'react'
 import { DiffBlock, TerminalBlock } from '@deepseek-ai/dsh-client-ui-primitives'
 import { activityDiffs } from './activity-model.js'
 import { tr, useLang, type Lang } from './i18n.js'
@@ -16,7 +17,7 @@ const titleFor = (lang: Lang): Record<string, string> => ({ bash: tr(lang, 'ç»ˆç
 
 export function ActivityCard({ row, done, cwd, openFile }: {
   row: ActivityRow; done: boolean; cwd?: string; openFile(path: string): void
-}) {
+}): React.JSX.Element {
   const lang = useLang()
   const [open, setOpen] = useState(false)
   let args: Record<string, unknown> = {}

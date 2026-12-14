@@ -1,8 +1,19 @@
 # DSH compatibility
 
-Fusion supports **DeepSeek Harness 0.3.0-rc.1** (`>=0.3.0-rc.1 <0.3.1-0`). It is an ordinary external plugin: it uses only DSH's public plugin APIs and never patches, replaces or rebuilds DSH itself. `scripts/build.mjs` builds standalone with local `tsdown` and `lightningcss` (and validates `DSHX_HARNESS` when set for host integration tests), `engines.dsh` declares the supported runtime, and every `@deepseek-ai/dsh-*` peer uses the same range.
+Fusion supports **DeepSeek Harness 0.3** (`>=0.3.0-rc.1 <0.3.1-0`). That range accepts `0.3.0-rc.1`, `0.3.0-rc.2`, later `0.3.0-rc.*` builds, and `0.3.0`. The development baseline is `@deepseek-ai/dsh@0.3.0-rc.2`. It is an ordinary external plugin: it uses only DSH's public plugin APIs and never patches, replaces or rebuilds DSH itself. `scripts/build.mjs` builds standalone with local `tsdown` and `lightningcss` (and validates `DSHX_HARNESS` when set for host integration tests), `engines.dsh` declares the supported runtime, and every `@deepseek-ai/dsh-*` peer uses the same range. The Web and Desktop clients run on the React 19.3 runtime those hosts put in the shared module table.
 
-0.2.2 is not in that range. 0.3.0-rc.1 changed public types in ways one implementation cannot satisfy on both lines: `sessionController.modelCatalog()` moved to `modelController.catalog()`, `tools.register` no longer accepts `{ when }`, `tools.executable` and `ToolExecution.toolSet` were removed, nested `ToolExecution.parent` is a `{ token, host }` object, and `SubagentProvider.prepareContinuable` became the `continuable` flag. Cordis is `~4.2.0` (0.3's peer), not 4.1.
+0.2.2 is not in that range. 0.3.0-rc.1 changed public types in ways one implementation cannot satisfy on both lines: `sessionController.modelCatalog()` moved to `modelController.catalog()`, `tools.register` no longer accepts `{ when }`, `tools.executable` and `ToolExecution.toolSet` were removed, nested `ToolExecution.parent` is a `{ token, host }` object, and `SubagentProvider.prepareContinuable` became the `continuable` flag. Cordis is `~4.2.0` (0.3's peer), not 4.1. React 18 is not in the 0.3 client runtime either: 0.2.14 declares `react` `^19.3.1`.
+
+## Changes for 0.2.14
+
+DSH 0.3.0 Web and Desktop clients run React 19.3 and dropped React 18. Fusion 0.2.13 still declared `peerDependencies.react` `^18.2.0`, built and tested against React 18.3, and published client declarations whose return types were the global `JSX.Element` namespace React 19 removed. 0.2.14 keeps the 0.3 engine range and refreshes the dev baseline to `0.3.0-rc.2`.
+
+| Area | DSH 0.3 change | Fusion's handling |
+| --- | --- | --- |
+| React runtime | The shared module table provides React 19.3; React 18 is unsupported | `peerDependencies.react` and `devDependencies.react` are `^19.3.1`. `@types/react` is `~19.3.0`. `react-test-renderer` and its types are `19.3.1` so unit tests render with the same major |
+| Client types | The global `JSX` namespace is gone; `useRef` requires an argument | Exported client components return `React.JSX.Element` or `React.JSX.Element \| null`. Generated `lib/types/client/*.d.ts` has no bare global `JSX.Element`. Existing `useRef` calls already pass an initial value; the client does not use `ReactDOM.render`, `findDOMNode`, `defaultProps`, string refs, or `element.ref` |
+| Client bundle | React, the JSX runtime, and React DOM stay external | `tools/client-build.js` externalizes `react`, `react/jsx-runtime`, `react-dom`, and `react-dom/client`. `lib/client.js` requires `react` and `react/jsx-runtime` from the module table and does not bundle a copy of React |
+| Dev baseline | `0.3.0-rc.2` is inside the existing range | `engines.dsh` and every `@deepseek-ai/dsh-*` peer stay `>=0.3.0-rc.1 <0.3.1-0`. `devDependencies` pin `@deepseek-ai/dsh-*` to `0.3.0-rc.2`. `INLINE_SAFE` and the platform externals in `tools/client-build.js` match `packages/client/tsdown.client.ts` at `dsh-v0.3.0-rc.2` (unchanged from rc.1) |
 
 ## What Fusion depends on
 
@@ -50,7 +61,7 @@ Audited every `@deepseek-ai/dsh-*` package this plugin imports against the publi
 >=0.3.0-rc.1 <0.3.1-0
 ```
 
-`devDependencies` pin `@deepseek-ai/dsh-*` to `0.3.0-rc.1`, `@deepseek-ai/cordis` to `~4.2.0`, and `@deepseek-ai/schemastery` to `~3.20.0`. The cordis peer is `~4.2.0`.
+As of 0.2.14, `devDependencies` pin `@deepseek-ai/dsh-*` to `0.3.0-rc.2`. `@deepseek-ai/cordis` stays `~4.2.0` and `@deepseek-ai/schemastery` stays `~3.20.0`. The cordis peer is `~4.2.0`. `peerDependencies.react` is `^19.3.1`.
 
 ## Changes for 0.2.2-rc.5
 
@@ -74,7 +85,7 @@ Because Lead steps run on `dsh-model-fusion/auto` (Pass 1) and `FusionCatalogAda
 
 ### Version declarations
 
-0.2.2-rc.5 declared `engines.dsh` and every `@deepseek-ai/dsh-*` peer as `>=0.2.2-rc.5 <0.2.3-0`, with devDependencies pinned to `0.2.2-rc.5`, cordis `^4.1.0`, and schemastery `^3.19.0`. That line is not supported by 0.2.13.
+0.2.2-rc.5 declared `engines.dsh` and every `@deepseek-ai/dsh-*` peer as `>=0.2.2-rc.5 <0.2.3-0`, with devDependencies pinned to `0.2.2-rc.5`, cordis `^4.1.0`, and schemastery `^3.19.0`. That line is not supported by 0.2.14.
 
 ## Adapting to a future DSH release
 

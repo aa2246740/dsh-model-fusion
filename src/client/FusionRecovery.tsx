@@ -1,11 +1,12 @@
 import { useState } from 'react'
+import type * as React from 'react'
 import { tr, useLang } from './i18n.js'
 import type { FusionStatus } from '../status.js'
 import type { PhysicalRoute } from '../contracts.js'
 import type { SettingsCatalog } from '../host/settings.js'
 import { ModelChoice } from './FusionSettings.js'
 
-export function FusionRecovery({ sessionId, task }: { sessionId: string; task: NonNullable<FusionStatus['task']> }) {
+export function FusionRecovery({ sessionId, task }: { sessionId: string; task: NonNullable<FusionStatus['task']> }): React.JSX.Element {
   const lang = useLang()
   const control = task.modelControl!
   const [role, setRole] = useState<'lead' | 'worker'>('lead')

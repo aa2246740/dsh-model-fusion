@@ -85,7 +85,7 @@ Lead 等 Sidekick 干活时，可能要等好几分钟。模型的输入缓存�
 
 ## 支持范围
 
-- **DSH 版本：** 支持 **0.3.0-rc.1**（`>=0.3.0-rc.1 <0.3.1-0`），桌面版和 Web 版都可以。0.2.2 及更早版本不兼容；其他版本不保证可用。
+- **DSH 版本：** 支持 **0.3.0-rc.1 起的 0.3 线**（`>=0.3.0-rc.1 <0.3.1-0`，含 0.3.0-rc.2 与 0.3.0），桌面版和 Web 版都可以。开发基线是 0.3.0-rc.2，客户端运行在宿主提供的 React 19.3 上。0.2.2 及更早版本不兼容；其他版本不保证可用。
 - **模型：** DSH 官方自带的模型线路，以及 [dsh-oauth-login](https://github.com/aa2246740/dsh-oauth-login)、dsh-antigravity-oauth 提供的订阅登录线路。其他第三方模型插件未经测试。
 - **系统：**
   - **macOS：** 已验证（Seatbelt 沙盒）。
@@ -122,7 +122,7 @@ Lead 等 Sidekick 干活时，可能要等好几分钟。模型的输入缓存�
 corepack pnpm@9.15.9 install --frozen-lockfile
 pnpm build                                                    # 独立构建，无需本地 DSH 源码
 pnpm test
-DSHX_HARNESS=/path/to/deepseek-harness-0.3.0-rc.1 pnpm test:host
+DSHX_HARNESS=/path/to/deepseek-harness-0.3.0-rc.2 pnpm test:host
 ```
 
 Windows 开发环境需将 PowerShell 7（`pwsh`）、Node 和 Python 加入运行测试的进程 PATH。原生测试通过 `DSHX_HARNESS` 读取已构建的指定 Host；不需要修改 Host 源码。

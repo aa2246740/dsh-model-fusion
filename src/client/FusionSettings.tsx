@@ -1,6 +1,7 @@
 import { FusionHistory } from './FusionHistory.js'
 import { FusionCache } from './FusionCache.js'
 import { useEffect, useState } from 'react'
+import type * as React from 'react'
 import type { PhysicalRoute } from '../contracts.js'
 import type { PairChoice, SettingsCatalog } from '../host/settings.js'
 import { settingsChanged } from './settings-events.js'
@@ -45,7 +46,7 @@ const key = (route: PhysicalRoute | undefined) => route ? JSON.stringify([route.
 
 export function ModelChoice({ role, route, catalog, onChange }: {
   role: 'Lead' | 'Sidekick' | 'compactor'; route?: PhysicalRoute; catalog: SettingsCatalog; onChange(route: PhysicalRoute | undefined): void
-}) {
+}): React.JSX.Element {
   const lang = useLang()
   const name = role === 'compactor' ? tr(lang, '压缩', 'Compaction') : role
   const model = catalog.groups.find(group => group.id === route?.provider)?.models.find(model => model.id === route?.model)
@@ -72,7 +73,7 @@ export function ModelChoice({ role, route, catalog, onChange }: {
   </fieldset>
 }
 
-export function FusionSettings() {
+export function FusionSettings(): React.JSX.Element {
   const lang = useLang()
   const [state, setState] = useState<SettingsState>()
   const [draft, setDraft] = useState<Partial<PairChoice>>({})

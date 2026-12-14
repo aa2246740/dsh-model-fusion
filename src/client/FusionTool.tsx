@@ -1,5 +1,6 @@
 import type { ToolCallViewProps } from '@deepseek-ai/dsh-client-ui-tool/client'
 import { useEffect, useMemo, useState } from 'react'
+import type * as React from 'react'
 import type { FusionActivity, FusionActivityPage } from '../activity.js'
 import { activityRows } from './activity-model.js'
 import { tr, useLang } from './i18n.js'
@@ -9,7 +10,7 @@ export const fusionControlTools = ['fusion_read_state', 'fusion_delegate_text', 
   'fusion_submit_result', 'fusion_takeover', 'fusion_finish_direct', 'fusion_read_evidence'] as const
 
 /** Keep internal coordination out of the normal conversation. Errors remain visible. */
-export function FusionTool({ block, sessionId, callId, toolName, cwd, openFile }: ToolCallViewProps) {
+export function FusionTool({ block, sessionId, callId, toolName, cwd, openFile }: ToolCallViewProps): React.JSX.Element {
   const lang = useLang()
   const settled = 'kind' in block
   const tracksActivity = toolName === 'fusion_delegate_text' || toolName === 'fusion_explore' || toolName === 'fusion_delegate' || toolName === 'fusion_rework'
