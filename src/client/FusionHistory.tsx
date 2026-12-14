@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type * as React from 'react'
 import type { HistoryView, HistoryTotals } from '../host/history.js'
 import { tr, useLang, type Lang } from './i18n.js'
 
@@ -12,7 +13,7 @@ const tokens = (lang: Lang, field: HistoryTotals['input'], calls: number) => !ca
 const purpose = (lang: Lang, value: string) => ({ conversation: tr(lang, '任务', 'task'), compaction: tr(lang, '压缩', 'compaction'),
   'cache-keepalive': tr(lang, '保活', 'keepalive'), 'session-title': tr(lang, '标题', 'title') } as Record<string, string>)[value] ?? value
 
-export function FusionHistory() {
+export function FusionHistory(): React.JSX.Element {
   const lang = useLang()
   const [page, setPage] = useState<HistoryView>()
   const [cursor, setCursor] = useState('')

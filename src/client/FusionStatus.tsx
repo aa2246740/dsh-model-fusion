@@ -1,5 +1,6 @@
 import { FusionRecovery } from './FusionRecovery.js'
 import { Fragment, useState } from 'react'
+import type * as React from 'react'
 import { useFusionStatus } from './status-polling.js'
 import type { UsageSubtotal } from '../status.js'
 import { tr, useLang, type Lang } from './i18n.js'
@@ -33,7 +34,7 @@ const countOf = (lang: Lang, value: UsageSubtotal) => value.totalRequests === 0 
 const noteStyle = { margin: '8px 12px', color: 'var(--dsw-alias-label-secondary)', fontSize: 12, lineHeight: 1.5 }
 
 /** Visible-session polling reads the plugin ledger; it never sends a chat message. */
-export function FusionStatus({ sessionId, attentionOnly = false }: { sessionId: string; attentionOnly?: boolean }) {
+export function FusionStatus({ sessionId, attentionOnly = false }: { sessionId: string; attentionOnly?: boolean }): React.JSX.Element | null {
   const lang = useLang()
   const purpose = (value: string) => purposeOf(lang, value), outcome = (value: string) => outcomeOf(lang, value)
   const toolState = (value: string) => toolStateOf(lang, value), count = (value: UsageSubtotal) => countOf(lang, value)

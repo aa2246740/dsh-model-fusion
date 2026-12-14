@@ -1,5 +1,6 @@
 import { tr, useLang } from './i18n.js'
 import { useEffect, useState, useSyncExternalStore } from 'react'
+import type * as React from 'react'
 import type { ModelDirectoryState } from '@deepseek-ai/dsh-client-ui-model-selection/client'
 import type { ObservableSnapshot } from '@deepseek-ai/dsh-client-store'
 import { onSettingsChanged } from './settings-events.js'
@@ -8,7 +9,7 @@ import { FusionStatus } from './FusionStatus.js'
 export interface FusionHintProps { sessionId: string; directory: ObservableSnapshot<ModelDirectoryState>; load(): void }
 
 /** Additive composer hint. The original selector and its selection state stay native. */
-export function FusionHint({ sessionId, directory, load }: FusionHintProps) {
+export function FusionHint({ sessionId, directory, load }: FusionHintProps): React.JSX.Element | null {
   const selected = useSyncExternalStore(directory.subscribe, directory.getSnapshot).current
   const fusion = selected?.provider === 'dsh-model-fusion' && selected.model === 'auto'
   const lang = useLang()

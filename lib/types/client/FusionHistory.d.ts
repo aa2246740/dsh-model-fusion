@@ -1,1 +1,2 @@
-export declare function FusionHistory(): import("react").JSX.Element;
+import type * as React from 'react';
+export declare function FusionHistory(): React.JSX.Element;

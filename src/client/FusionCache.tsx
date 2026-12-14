@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import type * as React from 'react'
 import { tr, useLang, type Lang } from './i18n.js'
 
 type Mode = 'auto' | 'on' | 'off'
@@ -85,7 +86,7 @@ function ModelCard({ row, onSaved }: { row: CacheModel; onSaved(): void }) {
 }
 
 /** Per-model cache keepalive: what applies and why, the documented default, and what was observed. */
-export function FusionCache({ refresh }: { refresh: number }) {
+export function FusionCache({ refresh }: { refresh: number }): React.JSX.Element {
   const lang = useLang()
   const [rows, setRows] = useState<CacheModel[]>(), [checked, setChecked] = useState<string>(), [error, setError] = useState<string>()
   const [reload, setReload] = useState(0)
